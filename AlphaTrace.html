@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>AlphaTrace — Greek Letter Tracing for Kids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap&subset=greek" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <template id="__bundler_thumbnail" data-bg-color="#FFF4E0">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Owl mascot -->
+      <ellipse cx="100" cy="120" rx="70" ry="64" fill="#C68863" />
+      <ellipse cx="100" cy="130" rx="44" ry="48" fill="#FFF4E0" />
+      <ellipse cx="78" cy="76" r="22" fill="#FFF4E0" />
+      <ellipse cx="122" cy="76" r="22" fill="#FFF4E0" />
+      <circle cx="78" cy="76" r="12" fill="#2B2D42" />
+      <circle cx="122" cy="76" r="12" fill="#2B2D42" />
+      <path d="M94 94 L106 94 L100 106 Z" fill="#E8B22E" />
+      <!-- Greek letters -->
+      <text x="40" y="160" font-family="Fredoka, sans-serif" font-size="32" font-weight="700" fill="#FF8A5B">Α Β Γ</text>
+      <!-- Stars decoration -->
+      <circle cx="20" cy="30" r="3" fill="#FFC947" />
+      <circle cx="170" cy="40" r="3" fill="#58B4D1" />
+      <circle cx="30" cy="180" r="2" fill="#7FC29B" />
+    </svg>
+  </template>
+
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script src="letters.js"></script>
+  <script src="letter_strokes.js?v=2"></script>
+  <script type="text/babel" src="Mascot.jsx"></script>
+  <script type="text/babel" src="Confetti.jsx"></script>
+  <script type="text/babel" src="Home.jsx"></script>
+  <script type="text/babel" src="Alphabet.jsx"></script>
+  <script type="text/babel" src="Trace.jsx"></script>
+  <script type="text/babel" src="Reward.jsx"></script>
+  <script type="text/babel" src="app.jsx"></script>
+</body>
+</html>

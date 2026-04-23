@@ -1,0 +1,27 @@
+// Greek alphabet data for AlphaTrace
+// Each entry: uppercase, lowercase, name (Greek), word, word translation, emoji, animal (for menagerie)
+window.GREEK_LETTERS = [
+  { upper: 'Α', lower: 'α', name: 'Άλφα', nameLat: 'Alfa',   word: 'Αστέρι',     wordEn: 'Star',      emoji: '⭐', color: '#FFC947' },
+  { upper: 'Β', lower: 'β', name: 'Βήτα',  nameLat: 'Vita',   word: 'Βάρκα',      wordEn: 'Boat',      emoji: '⛵', color: '#58B4D1' },
+  { upper: 'Γ', lower: 'γ', name: 'Γάμμα', nameLat: 'Gama',   word: 'Γάτα',       wordEn: 'Cat',       emoji: '🐱', color: '#F4ABC4' },
+  { upper: 'Δ', lower: 'δ', name: 'Δέλτα', nameLat: 'Delta',  word: 'Δελφίνι',    wordEn: 'Dolphin',   emoji: '🐬', color: '#58B4D1' },
+  { upper: 'Ε', lower: 'ε', name: 'Έψιλον',nameLat: 'Epsilon',word: 'Ελέφαντας',  wordEn: 'Elephant',  emoji: '🐘', color: '#B8B5FF' },
+  { upper: 'Ζ', lower: 'ζ', name: 'Ζήτα',  nameLat: 'Zita',   word: 'Ζέβρα',      wordEn: 'Zebra',     emoji: '🦓', color: '#2B2D42' },
+  { upper: 'Η', lower: 'η', name: 'Ήτα',   nameLat: 'Ita',    word: 'Ήλιος',      wordEn: 'Sun',       emoji: '☀️', color: '#FFC947' },
+  { upper: 'Θ', lower: 'θ', name: 'Θήτα',  nameLat: 'Thita',  word: 'Θάλασσα',    wordEn: 'Sea',       emoji: '🌊', color: '#58B4D1' },
+  { upper: 'Ι', lower: 'ι', name: 'Γιώτα', nameLat: 'Yota',   word: 'Ίππος',      wordEn: 'Horse',     emoji: '🐴', color: '#C68863' },
+  { upper: 'Κ', lower: 'κ', name: 'Κάππα', nameLat: 'Kappa',  word: 'Καράβι',     wordEn: 'Ship',      emoji: '🚢', color: '#E76F51' },
+  { upper: 'Λ', lower: 'λ', name: 'Λάμδα', nameLat: 'Lamda',  word: 'Λιοντάρι',   wordEn: 'Lion',      emoji: '🦁', color: '#FFC947' },
+  { upper: 'Μ', lower: 'μ', name: 'Μι',    nameLat: 'Mi',     word: 'Μέλισσα',    wordEn: 'Bee',       emoji: '🐝', color: '#FFC947' },
+  { upper: 'Ν', lower: 'ν', name: 'Νι',    nameLat: 'Ni',     word: 'Νυχτερίδα',  wordEn: 'Bat',       emoji: '🦇', color: '#2B2D42' },
+  { upper: 'Ξ', lower: 'ξ', name: 'Ξι',    nameLat: 'Xi',     word: 'Ξύλο',       wordEn: 'Wood',      emoji: '🪵', color: '#C68863' },
+  { upper: 'Ο', lower: 'ο', name: 'Όμικρον',nameLat:'Omicron', word: 'Ομπρέλα',    wordEn: 'Umbrella',  emoji: '☂️', color: '#E76F51' },
+  { upper: 'Π', lower: 'π', name: 'Πι',    nameLat: 'Pi',     word: 'Πεταλούδα',  wordEn: 'Butterfly', emoji: '🦋', color: '#B8B5FF' },
+  { upper: 'Ρ', lower: 'ρ', name: 'Ρο',    nameLat: 'Ro',     word: 'Ρολόι',      wordEn: 'Clock',     emoji: '⏰', color: '#E76F51' },
+  { upper: 'Σ', lower: 'σ', name: 'Σίγμα', nameLat: 'Sigma',  word: 'Σκύλος',     wordEn: 'Dog',       emoji: '🐶', color: '#C68863' },
+  { upper: 'Τ', lower: 'τ', name: 'Ταυ',   nameLat: 'Taf',    word: 'Τίγρης',     wordEn: 'Tiger',     emoji: '🐯', color: '#FF8A5B' },
+  { upper: 'Υ', lower: 'υ', name: 'Ύψιλον',nameLat: 'Ypsilon',word: 'Υδρόγειος',  wordEn: 'Globe',     emoji: '🌍', color: '#7FC29B' },
+  { upper: 'Φ', lower: 'φ', name: 'Φι',    nameLat: 'Fi',     word: 'Φεγγάρι',    wordEn: 'Moon',      emoji: '🌙', color: '#FFC947' },
+  { upper: 'Χ', lower: 'χ', name: 'Χι',    nameLat: 'Hi',     word: 'Χελώνα',     wordEn: 'Turtle',    emoji: '🐢', color: '#7FC29B' },
+  { upper: 'Ψ', lower: 'ψ', name: 'Ψι',    nameLat: 'Psi',    word: 'Ψάρι',       wordEn: 'Fish',      emoji: '🐟', color: '#58B4D1' },
+  { upper: 'Ω', lower: 'ω', name: 'Ωμέγα', nameLat: 'Omega',  word: 'Ωκεανός',    wordEn: 'Ocean',     emoji: '🌊', color: '#58B4D1' },];
