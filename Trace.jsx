@@ -57,6 +57,9 @@ function Trace({ letterIdx, caseMode, setCaseMode, onBack, onComplete, onNav }) 
   const [canFinish, setCanFinish]         = React.useState(false);
   const [canvasRect, setCanvasRect]       = React.useState({ width: 0, height: 0 });
   const tapRef                            = React.useRef({ isTap: false, start: null });
+  const trackRef                          = React.useRef(null); // persistent dotted guide track
+  const [isOffTrack, setIsOffTrack]       = React.useState(false);
+  const offTrackTimerRef                  = React.useRef(null);
 
   // All valid points for ALL strokes combined (for basic check)
   const allDensePtsRef = React.useRef([]);
@@ -65,7 +68,11 @@ function Trace({ letterIdx, caseMode, setCaseMode, onBack, onComplete, onNav }) 
     allDensePtsRef.current = strokes.flatMap(s => densify(s.path, 60));
     resetAll();
     const t = setTimeout(() => speak(letter.name), 400);
-    return () => { clearTimeout(t); cancelAnim(); };
+    return () => {
+      clearTimeout(t);
+      cancelAnim();
+      if (offTrackTimerRef.current) clearTimeout(offTrackTimerRef.current);
+    };
   }, [letterIdx, caseMode]);
 
   React.useEffect(() => {
@@ -90,7 +97,7 @@ function Trace({ letterIdx, caseMode, setCaseMode, onBack, onComplete, onNav }) 
     const w = wrapRef.current;
     if (!w) return;
     const r = w.getBoundingClientRect();
-    for (const ref of [canvasRef, guideRef]) {
+    for (const ref of [trackRef, canvasRef, guideRef]) {
       const dpr = window.devicePixelRatio || 1;
       const c = ref.current;
       if (!c) continue;
@@ -108,6 +115,90 @@ function Trace({ letterIdx, caseMode, setCaseMode, onBack, onComplete, onNav }) 
     const ctx = c.getContext('2d');
     ctx.clearRect(0,0,c.width,c.height);
   }
+
+  // Draw the persistent dotted guide track showing all stroke paths,
+  // numbered start-dots, and directional arrows so kids know where to trace.
+  function drawTrackLayer() {
+    const c = trackRef.current;
+    if (!c || !wrapRef.current) return;
+    const rect = wrapRef.current.getBoundingClientRect();
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const lineW = sw();
+
+    strokes.forEach((s, si) => {
+      const isDone = strokesDone.has(si);
+      const isCurrent = si === currentStroke && !isDone;
+      const pts = densify(s.path, 40);
+
+      const trackColor = isDone
+        ? 'rgba(127,194,155,0.45)'
+        : isCurrent
+          ? 'rgba(88,180,209,0.65)'
+          : 'rgba(180,185,210,0.4)';
+
+      // Dashed guide path
+      ctx.save();
+      ctx.strokeStyle = trackColor;
+      ctx.lineWidth = lineW * 1.05;
+      ctx.setLineDash([lineW * 0.55, lineW * 0.55]);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      pts.forEach(([nx, ny], i) => {
+        const { x, y } = toCanvas(nx, ny, rect);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      // Directional arrow at ~30% along the path
+      if (!isDone && pts.length >= 4) {
+        const aIdx = Math.max(1, Math.floor(pts.length * 0.3));
+        const p0 = toCanvas(pts[aIdx - 1][0], pts[aIdx - 1][1], rect);
+        const p1 = toCanvas(pts[aIdx][0], pts[aIdx][1], rect);
+        const angle = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+        const asize = lineW * 0.65;
+
+        ctx.save();
+        ctx.fillStyle = isCurrent ? 'rgba(88,180,209,0.85)' : 'rgba(180,185,210,0.65)';
+        ctx.translate(p1.x, p1.y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(asize, 0);
+        ctx.lineTo(-asize * 0.7, -asize * 0.6);
+        ctx.lineTo(-asize * 0.3, 0);
+        ctx.lineTo(-asize * 0.7, asize * 0.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Numbered circle at the stroke start point
+      const { x: sx, y: sy } = toCanvas(s.path[0][0], s.path[0][1], rect);
+      const dotR = lineW * 0.65;
+      ctx.fillStyle = isDone
+        ? 'rgba(127,194,155,0.85)'
+        : isCurrent
+          ? 'rgba(88,180,209,0.9)'
+          : 'rgba(180,185,210,0.75)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, dotR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fff';
+      ctx.font = `bold ${Math.max(10, Math.round(dotR))}px Fredoka, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(isDone ? '✓' : String(si + 1), sx, sy);
+    });
+  }
+
+  // Redraw the guide track whenever stroke state or canvas size changes
+  React.useEffect(() => {
+    if (canvasRect.width > 0) drawTrackLayer();
+  }, [strokesDone, currentStroke, canvasRect]);
 
   function getPos(e) {
     const rect = canvasRef.current.getBoundingClientRect();
@@ -144,13 +235,16 @@ function Trace({ letterIdx, caseMode, setCaseMode, onBack, onComplete, onNav }) 
 
     const rect = wrapRef.current.getBoundingClientRect();
     const size = Math.min(rect.width, rect.height);
-    const threshold = size * 0.18; // 18% tolerance
+    const threshold = size * 0.10; // 10% tolerance — keeps strokes within letter shape
     const dist = nearestDist(p.x, p.y, allDensePtsRef.current, rect);
     const valid = dist < threshold;
 
     if (!valid) {
       setErrCount(n => n + 1);
-      // User is drawing out of bounds. "Snap back" by not drawing or updating the last point.
+      // Brief visual flash to signal the child is off the path
+      setIsOffTrack(true);
+      if (offTrackTimerRef.current) clearTimeout(offTrackTimerRef.current);
+      offTrackTimerRef.current = setTimeout(() => setIsOffTrack(false), 320);
       return;
     }
 
@@ -389,8 +483,8 @@ function Trace({ letterIdx, caseMode, setCaseMode, onBack, onComplete, onNav }) 
       </div>
 
       <div className="trace-stage">
-        <div 
-          className="trace-canvas-wrap" 
+        <div
+          className={'trace-canvas-wrap' + (isOffTrack ? ' off-track' : '')}
           ref={wrapRef}
           onPointerDown={startStroke}
           onPointerMove={moveStroke}
@@ -428,6 +522,12 @@ function Trace({ letterIdx, caseMode, setCaseMode, onBack, onComplete, onNav }) 
             </div>
           ) : null}
 
+          {/* guide track canvas — persistent dashed paths below user drawing */}
+          <canvas
+            ref={trackRef}
+            className="trace-canvas"
+            style={{ zIndex:2, pointerEvents:'none' }}
+          />
           {/* user drawing canvas */}
           <canvas
             ref={canvasRef}
